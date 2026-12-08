@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="list-page">
+    <div class="list-header">
+        <h1>Избранные проекты</h1>
+        <a class="btn btn-secondary" href="{% url 'projects:project-list' %}">Все проекты</a>
+    </div>
+
+    <div class="project-grid">
+        {% for project in page_obj %}
+            <article class="project-card">
+                <div class="project-card-top">
+                    <a href="{% url 'accounts:profile' pk=project.author.pk %}" class="author-chip">
+                        {% if project.author.avatar %}
+                            <img src="{{ project.author.avatar.url }}" alt="" class="avatar-sm" width="28" height="28">
+                        {% else %}
+                            <span class="avatar-placeholder-sm">{{ project.author.first_name|slice:":1" }}</span>
+                        {% endif %}
+                        <span>{{ project.author.last_name }} {{ project.author.first_name }}</span>
+                    </a>
+                    <form method="post" action="{% url 'projects:toggle-favorite' pk=project.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit"
+                                class="icon-btn favorite-btn is-favorite"
+                                title="Убрать из избранного"
+                                aria-label="Убрать из избранного">♥</button>
+                    </form>
+                </div>
+
+                <h3><a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a></h3>
+                <p class="project-description">{{ project.description|truncatechars:120 }}</p>
+                <div class="skill-tags">
+                    {% for skill in project.skills.all %}
+                        <span class="skill-tag skill-tag-small">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                <p class="project-meta">
+                    Опубликован: {{ project.created_at|date:"d.m.Y" }} · {{ project.get_status_display }} · участников: {{ project.members_count }}
+                </p>
+            </article>
+        {% empty %}
+            <p>В избранном пока нет проектов.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

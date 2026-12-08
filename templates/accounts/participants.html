@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Участники — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="list-page">
+    <div class="list-header">
+        <h1>Участники платформы</h1>
+    </div>
+
+    <div class="project-grid">
+        {% for participant in page_obj %}
+            <article class="project-card user-card">
+                <div class="user-card-header">
+                    {% if participant.avatar %}
+                        <img src="{{ participant.avatar.url }}" alt="{{ participant.get_full_name }}" class="avatar-md" width="52" height="52">
+                    {% else %}
+                        <div class="avatar-md avatar-placeholder">{{ participant.first_name|slice:":1" }}</div>
+                    {% endif %}
+                    <div>
+                        <h3>
+                            <a href="{% url 'accounts:profile' pk=participant.pk %}">
+                                {{ participant.last_name }} {{ participant.first_name }}
+                            </a>
+                        </h3>
+                    </div>
+                </div>
+
+                <p class="project-description">
+                    {% if participant.bio %}
+                        {{ participant.bio|truncatechars:140 }}
+                    {% else %}
+                        <span class="project-meta">Описание пока не добавлено.</span>
+                    {% endif %}
+                </p>
+
+                <details class="contacts-disclosure">
+                    <summary class="btn btn-secondary btn-small">Посмотреть контакты</summary>
+                    <div class="contacts-box">
+                        <p><strong>Email:</strong> {{ participant.email }}</p>
+                        {% if participant.phone %}
+                            <p><strong>Телефон:</strong> {{ participant.phone }}</p>
+                        {% endif %}
+                        {% if participant.github_username %}
+                            <p><strong>GitHub:</strong> {{ participant.github_username }}</p>
+                        {% endif %}
+                    </div>
+                </details>
+            </article>
+        {% empty %}
+            <p>Пользователи не найдены.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

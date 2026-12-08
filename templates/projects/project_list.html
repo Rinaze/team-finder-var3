@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Проекты — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="list-page">
+    <div class="list-header">
+        <h1>Проекты</h1>
+        {% if user.is_authenticated %}
+            <a class="btn" href="{% url 'projects:project-create' %}">Создать проект</a>
+        {% endif %}
+    </div>
+
+    <aside class="skill-filter">
+        <h2>Фильтр по необходимым навыкам</h2>
+        <div class="skill-tags">
+            <a href="{% url 'projects:project-list' %}"
+               class="skill-tag {% if not active_skill %}skill-tag-active{% endif %}">Все</a>
+            {% for skill in all_skills %}
+                <a href="{% url 'projects:project-list' %}?skill={{ skill.name|urlencode }}"
+                   class="skill-tag {% if active_skill == skill.name %}skill-tag-active{% endif %}">
+                    {{ skill.name }} <span class="skill-count">{{ skill.usage }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </aside>
+
+    {% if active_skill %}
+        <p class="filter-note">Показаны проекты с навыком «{{ active_skill }}».
+            <a href="{% url 'projects:project-list-page' %}">Сбросить</a></p>
+    {% endif %}
+
+    <div class="project-grid">
+        {% for project in page_obj %}
+            <article class="project-card">
+                <div class="project-card-top">
+                    <a href="{% url 'accounts:profile' pk=project.author.pk %}" class="author-chip">
+                        {% if project.author.avatar %}
+                            <img src="{{ project.author.avatar.url }}" alt="" class="avatar-sm" width="28" height="28">
+                        {% else %}
+                            <span class="avatar-placeholder-sm">{{ project.author.first_name|slice:":1" }}</span>
+                        {% endif %}
+                        <span>{{ project.author.last_name }} {{ project.author.first_name }}</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'projects:toggle-favorite' pk=project.pk %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit"
+                                    class="icon-btn favorite-btn {% if project.pk in favorite_ids %}is-favorite{% endif %}"
+                                    title="{% if project.pk in favorite_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}"
+                                    aria-label="Добавить в избранное">
+                                {% if project.pk in favorite_ids %}♥{% else %}♡{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <h3><a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a></h3>
+                <p class="project-description">{{ project.description|truncatechars:120 }}</p>
+                <div class="skill-tags">
+                    {% for skill in project.skills.all %}
+                        <span class="skill-tag skill-tag-small">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                <p class="project-meta">
+                    Опубликован: {{ project.created_at|date:"d.m.Y" }} · {{ project.get_status_display }} · участников: {{ project.members_count }}
+                </p>
+            </article>
+        {% empty %}
+            <p>Проекты не найдены.</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if active_skill %}&skill={{ active_skill|urlencode }}{% endif %}">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if active_skill %}&skill={{ active_skill|urlencode }}{% endif %}">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

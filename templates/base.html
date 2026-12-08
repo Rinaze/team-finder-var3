@@ -1,0 +1,96 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TeamFinder{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+    <style>
+        img { max-width: 100%; height: auto; }
+        .avatar-xs { width: 24px !important; height: 24px !important; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .avatar-sm { width: 28px !important; height: 28px !important; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .avatar-md { width: 52px !important; height: 52px !important; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .avatar { width: 84px !important; height: 84px !important; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .user-menu { position: relative; display: inline-block; }
+        .user-menu-trigger { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid #d8dee9; background: #f8fafc; cursor: pointer; font-size: 0.9rem; font-weight: 500; list-style: none; }
+        .user-menu-trigger::-webkit-details-marker { display: none; }
+        .user-menu-dropdown { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; background: #fff; border: 1px solid #d8dee9; border-radius: 10px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 100; }
+        .user-menu-dropdown a, .dropdown-item-btn { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 6px; border: none; background: transparent; color: #1f2430; font: inherit; font-size: 0.9rem; text-decoration: none; cursor: pointer; }
+        .user-menu-dropdown a:hover, .dropdown-item-btn:hover { background: #f1f5f9; color: #2f6fed; }
+        .dropdown-divider { height: 1px; background: #e2e8f0; margin: 4px 0; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="header-left">
+                <a href="{% url 'projects:project-list' %}" class="logo">TeamFinder</a>
+                <nav class="main-nav">
+                    <a href="{% url 'projects:project-list' %}">Проекты</a>
+                    <a href="{% url 'accounts:participants' %}">Пользователи</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'projects:favorites' %}">Избранное</a>
+                    {% endif %}
+                </nav>
+            </div>
+            <nav class="main-nav">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'projects:project-create' %}" class="btn btn-small">Создать проект</a>
+                    <details class="user-menu" id="user-header-menu">
+                        <summary class="user-menu-trigger">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="" class="avatar-xs" width="24" height="24">
+                            {% else %}
+                                <span class="avatar-placeholder-xs">{{ user.first_name|slice:":1" }}</span>
+                            {% endif %}
+                            <span>{{ user.last_name }} {{ user.first_name }}</span>
+                            <span class="user-menu-caret" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="user-menu-dropdown">
+                            <a href="{% url 'accounts:profile' pk=user.pk %}">Мой профиль</a>
+                            <a href="{% url 'projects:favorites' %}">Избранное</a>
+                            <a href="{% url 'accounts:profile-edit' %}">Редактировать профиль</a>
+                            <a href="{% url 'accounts:password-change' %}">Сменить пароль</a>
+                            <div class="dropdown-divider"></div>
+                            <form method="post" action="{% url 'accounts:logout' %}" class="dropdown-form">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item-btn dropdown-item-danger">Выйти</button>
+                            </form>
+                        </div>
+                    </details>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Войти</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-small">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; TeamFinder — сервис поиска команды для пет-проектов.</p>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener("click", function (e) {
+            const menu = document.getElementById("user-header-menu");
+            if (menu && menu.open && !menu.contains(e.target)) {
+                menu.removeAttribute("open");
+            }
+        });
+    </script>
+    <script src="{% static 'js/share.js' %}?v=3"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

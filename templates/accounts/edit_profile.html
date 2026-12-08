@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование профиля — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <h1>Редактирование профиля</h1>
+    <form method="post" enctype="multipart/form-data" class="styled-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Сохранить</button>
+    </form>
+</section>
+{% endblock %}

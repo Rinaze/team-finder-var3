@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.get_full_name|default:profile_user.email }} — TeamFinder{% endblock %}
+
+{% block content %}
+<article class="profile-page">
+    <div class="detail-header-row">
+        <div class="profile-header-info">
+            {% if profile_user.avatar %}
+                <img src="{{ profile_user.avatar.url }}" alt="Аватар" class="avatar" width="84" height="84">
+            {% else %}
+                <div class="avatar avatar-placeholder">{{ profile_user.first_name|slice:":1" }}</div>
+            {% endif %}
+            <div>
+                <h1>{{ profile_user.last_name }} {{ profile_user.first_name }}{% if profile_user.middle_name %} {{ profile_user.middle_name }}{% endif %}</h1>
+                <p class="project-meta">На платформе с {{ profile_user.date_joined|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+        {% if user.pk == profile_user.pk %}
+            <button type="button"
+                    class="icon-btn"
+                    data-share-url="{% url 'accounts:profile' pk=profile_user.pk %}"
+                    title="Поделиться профилем"
+                    aria-label="Поделиться профилем">🔗</button>
+        {% endif %}
+    </div>
+
+    {% if profile_user.bio %}
+        <section>
+            <h2>О себе</h2>
+            <p class="bio">{{ profile_user.bio }}</p>
+        </section>
+    {% endif %}
+
+    <section>
+        <h2>Контактные данные</h2>
+        <dl class="profile-data">
+            <dt>Email</dt><dd><a href="mailto:{{ profile_user.email }}">{{ profile_user.email }}</a></dd>
+            {% if profile_user.phone %}
+                <dt>Телефон</dt><dd>{{ profile_user.phone }}</dd>
+            {% endif %}
+            {% if profile_user.github_username %}
+                <dt>GitHub</dt><dd>{{ profile_user.github_username }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+
+    <section>
+        <h2>Созданные проекты ({{ profile_user.projects.count }})</h2>
+        <ul>
+            {% for project in profile_user.projects.all %}
+                <li><a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a> ({{ project.get_status_display }})</li>
+            {% empty %}
+                <li>Созданных проектов пока нет.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Участие в проектах ({{ profile_user.joined_projects.count }})</h2>
+        <ul>
+            {% for project in profile_user.joined_projects.all %}
+                <li><a href="{% url 'projects:detail' pk=project.pk %}">{{ project.title }}</a></li>
+            {% empty %}
+                <li>Пока не участвует в проектах.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    {% if user.pk == profile_user.pk %}
+        <div class="owner-actions">
+            <a class="btn" href="{% url 'accounts:profile-edit' %}">Редактировать профиль</a>
+            <a class="btn btn-secondary" href="{% url 'projects:project-create' %}">Добавить проект</a>
+            <a class="btn btn-secondary" href="{% url 'accounts:delete-account' %}">Удалить аккаунт</a>
+        </div>
+    {% endif %}
+</article>
+{% endblock %}

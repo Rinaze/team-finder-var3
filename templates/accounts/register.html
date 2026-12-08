@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <h1>Регистрация</h1>
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+    <p>Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if project %}Редактирование проекта{% else %}Новый проект{% endif %} — TeamFinder{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <h1>{% if project %}Редактирование проекта{% else %}Создание проекта{% endif %}</h1>
+
+    <form method="post" id="project-main-form" class="styled-form">
+        {% csrf_token %}
+        <div id="hidden-skills-inputs">
+            {% for s_name in draft_skills %}
+                <input type="hidden" name="skills_list" value="{{ s_name }}">
+            {% endfor %}
+        </div>
+
+        <fieldset class="form-block">
+            <legend>Основная информация</legend>
+            {{ form.as_p }}
+        </fieldset>
+    </form>
+
+    <section id="skills-editor"
+             class="skills-editor form-block"
+             data-project-id="{% if project %}{{ project.pk }}{% endif %}"
+             data-add-url="{% url 'projects:skill-add' %}"
+             data-remove-url="{% url 'projects:skill-remove' %}"
+             data-autocomplete-url="{% url 'projects:skills-autocomplete' %}"
+             aria-labelledby="skills-editor-heading">
+        <legend id="skills-editor-heading">Необходимые навыки</legend>
+        <p class="project-meta">
+            {% if project %}
+                Добавляйте и удаляйте теги навыков проекта. Изменения сохраняются автоматически.
+            {% else %}
+                Выберите или добавьте теги навыков — они сохранятся вместе с публикацией проекта.
+            {% endif %}
+        </p>
+
+        <div id="project-skills-container" class="skill-tags">
+            {% if project %}
+                {% for skill in project.skills.all %}
+                    <span class="skill-tag skill-tag-editable" data-skill-id="{{ skill.pk }}" data-skill-name="{{ skill.name }}">
+                        <span>{{ skill.name }}</span>
+                        <button type="button"
+                                class="skill-remove-btn"
+                                data-skill-id="{{ skill.pk }}"
+                                data-skill-name="{{ skill.name }}"
+                                aria-label="Удалить навык {{ skill.name }}"
+                                title="Удалить навык">✕</button>
+                    </span>
+                {% empty %}
+                    <p id="no-skills-msg" class="project-meta">Навыки пока не указаны.</p>
+                {% endfor %}
+            {% elif draft_skills %}
+                {% for s_name in draft_skills %}
+                    <span class="skill-tag skill-tag-editable" data-skill-id="{{ s_name }}" data-skill-name="{{ s_name }}">
+                        <span>{{ s_name }}</span>
+                        <button type="button"
+                                class="skill-remove-btn"
+                                data-skill-id="{{ s_name }}"
+                                data-skill-name="{{ s_name }}"
+                                aria-label="Удалить навык {{ s_name }}"
+                                title="Удалить навык">✕</button>
+                    </span>
+                {% endfor %}
+            {% else %}
+                <p id="no-skills-msg" class="project-meta">Навыки пока не указаны.</p>
+            {% endif %}
+        </div>
+
+        <form id="skill-add-form" method="post" action="{% url 'projects:skill-add' %}" class="skill-add-form">
+            {% csrf_token %}
+            {% if project %}<input type="hidden" name="project_id" value="{{ project.pk }}">{% endif %}
+            <div class="autocomplete-wrapper">
+                <input type="text" id="skill-input" name="name"
+                       placeholder="Например: Python, Django, React" autocomplete="off">
+                <div id="skills-suggestions" class="suggestions-dropdown" hidden></div>
+            </div>
+            <button type="submit" class="btn">Добавить навык</button>
+        </form>
+        <p id="skill-error-msg" class="form-error-text" hidden></p>
+    </section>
+
+    <div class="owner-actions">
+        <button type="submit" form="project-main-form" class="btn">
+            {% if project %}Сохранить изменения{% else %}Опубликовать{% endif %}
+        </button>
+        {% if project %}
+            <a href="{% url 'projects:detail' pk=project.pk %}" class="btn btn-secondary">Отмена</a>
+        {% else %}
+            <a href="{% url 'projects:project-list' %}" class="btn btn-secondary">Отмена</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/skills.js' %}?v=4"></script>
+{% endblock %}
